@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Prompt", system-ui, -apple-system, sans-serif;
+  --font-display: "Fredoka", "Prompt", system-ui, sans-serif;
+
+  --color-cream-50: #FFFBF6;
+  --color-cream-100: #FDF4EA;
+  --color-cream-200: #F7E6D5;
+  --color-cream-300: #EAD0B8;
+
+  --color-rose-50: #FFF0F3;
+  --color-rose-100: #FFE0E7;
+  --color-rose-200: #FFC2D1;
+  --color-rose-400: #F26B8A;
+  --color-rose-500: #D94668;
+  --color-rose-600: #BC3454;
+
+  --color-cocoa-950: #2C1810;
+  --color-cocoa-900: #42261A;
+  --color-cocoa-700: #6B4433;
+  --color-cocoa-500: #8C6453;
+  --color-cocoa-300: #C8AB9B;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-cream-50);
+    color: var(--color-cocoa-900);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-cream-50);
+    color: var(--color-cocoa-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Soft 3D cartoon tactile card elevation */
+.card-3d {
+  background-color: #FFFFFF;
+  border: 1px solid #F0DFCE;
+  box-shadow:
+    0 10px 28px -10px rgba(66, 38, 26, 0.08),
+    0 3px 0 0 #F2DEC9;
+}
+
+.card-3d-hover {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-3d-hover:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 16px 34px -12px rgba(217, 70, 104, 0.16),
+    0 5px 0 0 #EED3BA;
+}
+
+/* Primary 3D button press feel */
+.btn-3d-primary {
+  background-color: var(--color-rose-500);
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 0 var(--color-rose-600), 0 8px 18px -6px rgba(217, 70, 104, 0.35);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.btn-3d-primary:hover {
+  background-color: #E34E70;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 0 var(--color-rose-600), 0 12px 22px -6px rgba(217, 70, 104, 0.42);
+}
+
+.btn-3d-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 0 var(--color-rose-600), 0 4px 10px -4px rgba(217, 70, 104, 0.3);
+}
+
+.btn-3d-cream {
+  background-color: var(--color-cream-100);
+  color: var(--color-cocoa-900);
+  border: 1px solid #EBD3BD;
+  box-shadow: 0 3px 0 0 #E8CEB6;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.btn-3d-cream:hover {
+  background-color: var(--color-cream-200);
+  transform: translateY(-1px);
+}
+
+.btn-3d-cream:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 #E8CEB6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

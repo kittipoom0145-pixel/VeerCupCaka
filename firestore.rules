@@ -1,0 +1,226 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == 'kittipoom0145@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'name', 'englishName', 'category', 'categoryLabel', 'servingLabel',
+        'price', 'description', 'ingredients', 'image', 'accentTone',
+        'isAvailable', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'name', 'englishName', 'category', 'categoryLabel', 'servingLabel',
+        'price', 'description', 'ingredients', 'image', 'accentTone',
+        'featuredTag', 'isAvailable', 'createdAt', 'updatedAt'
+      ])
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.englishName is string && data.englishName.size() >= 1 && data.englishName.size() <= 100
+      && data.category in ['layer-cake', 'cupcake']
+      && data.categoryLabel is string && data.categoryLabel.size() >= 1 && data.categoryLabel.size() <= 40
+      && data.servingLabel is string && data.servingLabel.size() >= 1 && data.servingLabel.size() <= 80
+      && data.price is number && data.price > 0 && data.price <= 100000
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 500
+      && data.ingredients is list && data.ingredients.size() >= 1 && data.ingredients.size() <= 8
+      && data.ingredients[0] is string && data.ingredients[0].size() <= 100
+      && data.image is string && data.image.size() >= 1 && data.image.size() <= 300
+      && data.accentTone in ['rose', 'cocoa', 'cream']
+      && (!('featuredTag' in data) || (data.featuredTag is string && data.featuredTag.size() <= 40))
+      && data.isAvailable is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'orderCode', 'productId', 'productName', 'unitPrice', 'quantity',
+        'totalPrice', 'customerName', 'phone', 'pickupDate', 'notes',
+        'status', 'customerUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'orderCode', 'productId', 'productName', 'unitPrice', 'quantity',
+        'totalPrice', 'customerName', 'phone', 'pickupDate', 'notes',
+        'status', 'customerUid', 'createdAt', 'updatedAt'
+      ])
+      && data.orderCode is string && data.orderCode.size() >= 4 && data.orderCode.size() <= 24
+      && data.orderCode.matches('^VCC-[A-Z0-9\\-]+$')
+      && data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128
+      && data.productId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 100
+      && data.unitPrice is number && data.unitPrice > 0 && data.unitPrice <= 100000
+      && data.quantity is int && data.quantity >= 1 && data.quantity <= 50
+      && data.totalPrice is number && data.totalPrice > 0 && data.totalPrice <= 5000000
+      && data.totalPrice == data.unitPrice * data.quantity
+      && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100
+      && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20
+      && data.pickupDate is string && data.pickupDate.size() <= 40
+      && data.notes is string && data.notes.size() <= 500
+      && data.status in ['pending', 'preparing', 'ready', 'completed', 'cancelled']
+      && data.customerUid is string && data.customerUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'senderName', 'senderContact', 'messageText', 'status',
+        'senderUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'senderName', 'senderContact', 'messageText', 'status',
+        'senderUid', 'createdAt', 'updatedAt'
+      ])
+      && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100
+      && data.senderContact is string && data.senderContact.size() <= 100
+      && data.messageText is string && data.messageText.size() >= 1 && data.messageText.size() <= 800
+      && data.status in ['unread', 'replied']
+      && data.senderUid is string && data.senderUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'createdAt'])
+      && data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt'])
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+      && data.role in ['owner', 'staff']
+      && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+
+    // Public non-PII cake catalog; admins manage CRUD
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'englishName', 'category', 'categoryLabel', 'servingLabel',
+          'price', 'description', 'ingredients', 'image', 'accentTone',
+          'featuredTag', 'isAvailable', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Orders contain PII: read/update/delete strictly restricted to order owner or admin
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && existing().customerUid == request.auth.uid
+      );
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          !exists(/databases/$(database)/documents/products/$(incoming().productId)) ||
+          get(/databases/$(database)/documents/products/$(incoming().productId)).data.price == incoming().unitPrice
+        )
+        && (
+          (isSignedIn() && incoming().customerUid == request.auth.uid) ||
+          (!isSignedIn() && incoming().customerUid == '')
+        );
+      allow update: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().customerUid == existing().customerUid
+        && incoming().orderCode == existing().orderCode
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'notes', 'pickupDate', 'updatedAt'
+          ])) ||
+          (isSignedIn()
+            && existing().customerUid == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Contact inquiries contain PII: read/update/delete strictly restricted to admin
+    match /inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'unread'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isSignedIn() && incoming().senderUid == request.auth.uid) ||
+          (!isSignedIn() && incoming().senderUid == '')
+        );
+      allow update: if isAdmin()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().senderUid == existing().senderUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // Admin registry
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && (request.auth.uid == adminUid || isAdmin()) && isValidId(adminUid);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+  }
+}

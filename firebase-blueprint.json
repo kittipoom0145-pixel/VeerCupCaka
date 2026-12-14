@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Cake or cupcake menu item sold at Veer CupCaka",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Thai display name of the cake"
+        },
+        "englishName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "English subtitle of the cake"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["layer-cake", "cupcake"],
+          "description": "Category identifier"
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Thai category label"
+        },
+        "servingLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Serving size description"
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in Thai Baht"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Detailed flavor description"
+        },
+        "ingredients": {
+          "type": "array",
+          "description": "Up to 8 main ingredients"
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Image asset path"
+        },
+        "accentTone": {
+          "type": "string",
+          "enum": ["rose", "cocoa", "cream"],
+          "description": "Visual accent tone"
+        },
+        "featuredTag": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional featured note"
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "Whether the item is currently available for order"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "englishName",
+        "category",
+        "categoryLabel",
+        "servingLabel",
+        "price",
+        "description",
+        "ingredients",
+        "image",
+        "accentTone",
+        "isAvailable",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer cake order submitted through the storefront",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^VCC-[A-Z0-9-]+$",
+          "description": "Readable order code"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Ordered product ID"
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Snapshot of ordered product name"
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price at time of order"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity ordered (1 to 50)"
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "Calculated total price"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Customer full name"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "description": "Customer phone number"
+        },
+        "pickupDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Requested pickup or delivery date"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Cake inscription or extra details"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "preparing", "ready", "completed", "cancelled"],
+          "description": "Fulfillment workflow status"
+        },
+        "customerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Authenticated customer UID or empty string for guest"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "orderCode",
+        "productId",
+        "productName",
+        "unitPrice",
+        "quantity",
+        "totalPrice",
+        "customerName",
+        "phone",
+        "pickupDate",
+        "notes",
+        "status",
+        "customerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer contact message submitted on the Contact page",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Sender name"
+        },
+        "senderContact": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional phone or LINE ID"
+        },
+        "messageText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800,
+          "description": "Inquiry content"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "replied"],
+          "description": "Admin reply tracking status"
+        },
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Authenticated sender UID or empty string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "senderName",
+        "senderContact",
+        "messageText",
+        "status",
+        "senderUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized bakery staff admin record",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Verified Google email address"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Admin display name"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "staff"],
+          "description": "Admin role level"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public cake catalog managed by Veer CupCaka admins"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer cake orders with PII protected for owner/admin"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Customer contact inquiries protected for admin review"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin role registry"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Veer CupCaka",
+  "description": "ร้านเค้กโฮมเมดสไตล์ 3D น่ารัก อบสดใหม่ทุกวัน ทั้งเค้กสตรอว์เบอร์รี เค้กช็อกโกแลต เค้กวานิลลา และคัพเค้ก",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
